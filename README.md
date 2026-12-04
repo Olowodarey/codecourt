@@ -83,11 +83,29 @@ npm run replay          # re-verify the recorded run live on-chain — no wallet
 
 > **Two chains, honestly separated:** payment settles in USDC on **Base Sepolia**; adjudication runs on **GenLayer Studio Next (61997)**. There is no trustless bridge between them — the GenLayer verdict settles an on-chain escrow *ledger* (`get_ledger`), the same modeling the other Mission 101 demos use. The x402 payment is a genuine EIP-3009 transfer with a real tx hash.
 
+## Web app (`frontend/`)
+
+A polished Next.js dashboard for the full Internet Court flow, wired to the **live** contract (reads + writes via `genlayer-js` on chain 61997, using a zero-setup in-browser burner account).
+
+```bash
+cd frontend && pnpm install && pnpm dev   # http://localhost:3000
+```
+
+- **Landing** — the product, the architecture, the flow.
+- **Dashboard** — stats + status chart + recent deals, read live from the contract.
+- **Create Deal** — a 4-step flow (mandate → rubric → escrow → review) that calls `create_deal`.
+- **Deal detail** — the Internet Court timeline, acceptance rubric, submitted evidence, and state-aware actions (submit delivery / accept / dispute / adjudicate) — only the valid actions for each state are shown.
+- **Adjudication view** — the five stages (objective gate → validator review → rubric scoring → verdict → settlement) rendered from real contract data; nothing is fabricated.
+- **Disputes & History** — active/resolved disputes and settled verdicts.
+
+To let one person drive the whole lifecycle in-browser, the app holds two burner accounts — you (the buyer) and a demo "seller agent" — so `submit_delivery` can be signed as the seller.
+
 ## Status
 
 - ✅ Contract + 17 tests, deployed and driven end-to-end on chain 61997.
 - ✅ Reproducible lab: real x402 EIP-3009 payment on Base Sepolia + live GenLayer adjudication, with a funds-free `replay` verifier.
-- Next: a small result UI and the 45-second demo video (Internet Court · GenLayer · x402 logos).
+- ✅ Web app: full dashboard wired to the live contract, reading real deals and verdicts.
+- Next: the 45-second demo video (Internet Court · GenLayer · x402 logos).
 
 ## License
 
