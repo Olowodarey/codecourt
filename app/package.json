@@ -1,0 +1,16 @@
+{
+  "name": "codecourt-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "CodeCourt reproducible lab: real x402 payment on Base Sepolia + GenLayer adjudication",
+  "scripts": {
+    "deploy": "node deploy.mjs",
+    "lab": "node lab.mjs",
+    "replay": "node replay.mjs"
+  },
+  "dependencies": {
+    "genlayer-js": "2.0.0-rc.3",
+    "viem": "^2.21.0"
+  }
+}

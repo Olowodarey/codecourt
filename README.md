@@ -62,10 +62,32 @@ Verified end-to-end on-chain — both verdict paths with real validator consensu
 
 Deploy/writes use `genlayer-js@2.x` against `studioDevnet` with `estimateTransactionFees()` (the chain requires a non-zero fee).
 
+## The reproducible lab (`app/`)
+
+`app/` runs the full **Internet Court × x402 × GenLayer** flow end-to-end:
+
+1. **x402 payment** — the buyer signs a real **EIP-3009 `transferWithAuthorization`** and USDC moves buyer → seller **on Base Sepolia** (real on-chain tx, `app/lib/x402.mjs`).
+2. **Delivery** — the seller submits the deliverable to the CodeCourt contract.
+3. **Dispute → Adjudication** — the buyer disputes; **GenLayer validators** judge the deliverable against the acceptance criteria and settle the escrow.
+
+It runs two deals (a weak and a strong fix) so the court rules both ways, and records everything to `app/trace.json`.
+
+```bash
+cd app && npm install
+cp .env.example .env    # set BUYER_PRIVATE_KEY (Base Sepolia wallet w/ test USDC + a little ETH)
+npm run lab             # real x402 payment + live GenLayer adjudication, writes trace.json
+npm run replay          # re-verify the recorded run live on-chain — no wallet/funds needed
+```
+
+`npm run replay` is the zero-setup path for reviewers: it confirms each recorded x402 payment tx succeeded on Base Sepolia **and** re-reads the matching verdict from the CodeCourt contract on chain 61997 — proving the demo is genuine without any funding.
+
+> **Two chains, honestly separated:** payment settles in USDC on **Base Sepolia**; adjudication runs on **GenLayer Studio Next (61997)**. There is no trustless bridge between them — the GenLayer verdict settles an on-chain escrow *ledger* (`get_ledger`), the same modeling the other Mission 101 demos use. The x402 payment is a genuine EIP-3009 transfer with a real tx hash.
+
 ## Status
 
 - ✅ Contract + 17 tests, deployed and driven end-to-end on chain 61997.
-- Next: x402 payment layer (local EIP-3009 demo token), a reproducible CLI lab, a small result UI, and the 45-second demo video (showing the Internet Court, GenLayer, and x402 logos).
+- ✅ Reproducible lab: real x402 EIP-3009 payment on Base Sepolia + live GenLayer adjudication, with a funds-free `replay` verifier.
+- Next: a small result UI and the 45-second demo video (Internet Court · GenLayer · x402 logos).
 
 ## License
 
