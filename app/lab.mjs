@@ -7,9 +7,9 @@
 //      criteria and settle the escrow (DELIVERED -> seller, NOT_DELIVERED -> buyer)
 //
 // Runs two deals (a weak and a strong delivery) so the court rules both ways,
-// and records everything to trace.json. Payment half needs a funded buyer
-// (BUYER_PRIVATE_KEY with Base Sepolia USDC + a little ETH for gas); the
-// GenLayer half needs no funds (Studio Next auto-funds fresh accounts).
+// and records everything to trace.json. Payment half needs a buyer with Base
+// Sepolia USDC only (BUYER_PRIVATE_KEY) — the x402 facilitator sponsors gas, so
+// no ETH is needed; the GenLayer half auto-funds fresh accounts on Studio Next.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { privateKeyToAccount } from "viem/accounts";
@@ -30,8 +30,9 @@ const STRONG = [
   "  return items.slice(start, start + size); // was: start + size - 1",
   "}",
   "// paginate.test.js",
-  "test('keeps the last item', () => {",
-  "  expect(paginate([1,2,3,4,5], 2, 2)).toEqual([5]); // off-by-one regression",
+  "test('returns a full page and keeps the last item', () => {",
+  "  expect(paginate([1,2,3,4,5], 0, 2)).toEqual([1,2]); // returned [1] under the bug",
+  "  expect(paginate([1,2,3,4,5], 2, 2)).toEqual([5]);   // off-by-one regression",
   "});",
   "test('empty page past the end', () => { expect(paginate([1,2], 5, 2)).toEqual([]); });",
 ].join("\n");
@@ -47,10 +48,10 @@ async function runDeal({ label, delivery, buyerGl, sellerGl, expectPaid }) {
   log(`\n=== Deal: ${label} ===`);
   const sellerAddr = sellerGl.account.address;
 
-  // 1) x402 payment on Base Sepolia
-  log("x402: buyer signs EIP-3009 authorization, settling USDC -> seller");
-  const payload = await signPayment({ buyerKey: BUYER_KEY, seller: sellerAddr, value: PRICE });
-  const paid = await settlePayment({ payload, relayerKey: BUYER_KEY });
+  // 1) x402 payment on Base Sepolia (gasless — facilitator relays)
+  log("x402: buyer signs EIP-3009 authorization; facilitator settles USDC -> seller");
+  const paymentPayload = await signPayment({ buyerKey: BUYER_KEY, seller: sellerAddr, value: PRICE });
+  const paid = await settlePayment({ paymentPayload, seller: sellerAddr, value: PRICE });
   log(`x402: paid ${Number(PRICE) / 1e6} USDC — ${paid.explorer}`);
 
   // 2) open the deal + submit delivery on GenLayer

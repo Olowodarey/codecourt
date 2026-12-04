@@ -1,0 +1,62 @@
+{
+  "contract": "0xa8fF9f36E5D0fb745174Fb2C14233Cd378E8D5d7",
+  "network": "studioDevnet(61997) + base-sepolia",
+  "deals": [
+    {
+      "label": "weak fix",
+      "deal_id": 5,
+      "payment": {
+        "hash": "0x07956542e28089eda633e4a0c428a5ce27976eb59dd294d42571952bc10a4399",
+        "status": "success",
+        "payer": "0x814e84A393Ab957c6D4362BF4E4Bd519578B2428",
+        "explorer": "https://sepolia.basescan.org/tx/0x07956542e28089eda633e4a0c428a5ce27976eb59dd294d42571952bc10a4399"
+      },
+      "verdict": {
+        "verdict": "NOT_DELIVERED",
+        "score": 50,
+        "criteria": [
+          {
+            "criterion": "The off-by-one bug is actually fixed",
+            "pass": true,
+            "reason": "Off‑by‑one bug fixed by changing <= to < in paginate()"
+          },
+          {
+            "criterion": "A regression test covering it is added",
+            "pass": false,
+            "reason": "No regression test covering the fix was added"
+          }
+        ],
+        "reason": "The bug appears fixed, but the required regression test is missing, so the delivery does not satisfy all acceptance criteria."
+      },
+      "settled_to": "buyer"
+    },
+    {
+      "label": "strong fix",
+      "deal_id": 6,
+      "payment": {
+        "hash": "0x9ad3a6e381bf6a635e0853ff44191bd71d0020147f43a74d76bc221f18c1d1b9",
+        "status": "success",
+        "payer": "0x814e84A393Ab957c6D4362BF4E4Bd519578B2428",
+        "explorer": "https://sepolia.basescan.org/tx/0x9ad3a6e381bf6a635e0853ff44191bd71d0020147f43a74d76bc221f18c1d1b9"
+      },
+      "verdict": {
+        "verdict": "DELIVERED",
+        "score": 100,
+        "criteria": [
+          {
+            "criterion": "The off-by-one bug is actually fixed",
+            "pass": true,
+            "reason": "The paginate function now returns the correct slice, fixing the off‑by‑one error."
+          },
+          {
+            "criterion": "A regression test covering it is added",
+            "pass": true,
+            "reason": "A test suite verifies the corrected behavior and includes a regression case."
+          }
+        ],
+        "reason": "Both the bug fix and a regression test are present, meeting all acceptance criteria."
+      },
+      "settled_to": "seller"
+    }
+  ]
+}
